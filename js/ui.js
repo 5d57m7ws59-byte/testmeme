@@ -1,6 +1,7 @@
 // Interface : affiche la "vue" reçue de l'hôte. Tout le texte passe par textContent (les pseudos viennent d'autres joueurs).
 
 import { ROLE_TEXTS, LIMITS } from "./content.js";
+import * as fx from "./fx.js";
 
 const $ = id => document.getElementById(id);
 const SCREENS = ["home", "lobby", "role", "alibi", "interrogation", "vote", "results", "over"];
@@ -28,6 +29,7 @@ const secondsLeft = deadline => Math.max(0, Math.ceil((deadline - hostNow()) / 1
 
 function showScreen(name) {
   SCREENS.forEach(s => $(`screen-${s}`).classList.toggle("active", s === name));
+  fx.setAmbient(name === "home"); // particules d'ambiance uniquement sur l'accueil
 }
 
 // ------------------------------------------------------------------ API
@@ -85,6 +87,21 @@ export function init(handlers) {
     const order = ["ACCUSED", "LAWYER", "JUROR"];
     const current = ctx.view && ctx.view.role;
     act({ type: "debugRole", role: order[(order.indexOf(current) + 1) % order.length] });
+  });
+
+  fx.initAmbient($("fx-ambient"));
+
+  // Easter egg : 5 appuis rapides sur le logo.
+  let taps = [];
+  document.querySelector(".brand").addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2500);
+    taps.push(now);
+    if (taps.length >= 5) {
+      taps = [];
+      // Avec « réduire les animations », on se contente du message.
+      if (!fx.objection()) toast("🔨 OBJECTION ! Silence dans la salle !");
+    }
   });
 
   setInterval(tickTimers, 250);
@@ -214,7 +231,6 @@ function renderLobby(view) {
   );
 
   const missing = LIMITS.MIN_PLAYERS - view.players.length;
-  const twists = view.players.length >= LIMITS.TWIST_MIN_PLAYERS;
   const start = $("start-game-btn");
   show("start-game-btn", view.isHost);
   start.disabled = missing > 0;
@@ -222,7 +238,7 @@ function renderLobby(view) {
     $("lobby-hint").textContent =
       missing > 0
         ? `Il manque ${missing} joueur${missing > 1 ? "s" : ""} (minimum ${LIMITS.MIN_PLAYERS}). Partagez le code de la salle.`
-        : `Coups de théâtre ${twists ? "activés" : "désactivés (à partir de 6 joueurs)"}. Gardez cet écran allumé : votre téléphone fait tourner la partie. Si un joueur n'arrive pas à rejoindre, qu'il se connecte au même Wi-Fi que vous.`;
+        : `Gardez cet écran allumé : votre téléphone fait tourner la partie. Si un joueur n'arrive pas à rejoindre, qu'il se connecte au même Wi-Fi que vous.`;
   } else {
     const host = view.players.find(p => p.isHost);
     $("lobby-hint").textContent = `En attente du lancement par ${host ? host.name : "l'hôte"}…`;

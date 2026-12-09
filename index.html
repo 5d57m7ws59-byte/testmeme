@@ -7,9 +7,23 @@
   <title>MEME DÉFENSE — Le Procès de l'Absurde</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
+  <script>
+    // Intro en particules : une seule fois par onglet, pas quand on rejoint par lien ni quand on reprend une partie.
+    (function () {
+      try {
+        var skip = sessionStorage.getItem("md.intro") || sessionStorage.getItem("md.session") ||
+          location.search.indexOf("salle=") !== -1 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!skip) {
+          document.documentElement.classList.add("intro-wait");
+          setTimeout(function () { document.documentElement.classList.remove("intro-wait"); }, 8000); // filet de sécurité
+        }
+      } catch (e) { /* stockage indisponible : pas d'intro */ }
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
+    <canvas id="fx-ambient" class="fx-ambient" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="brand">⚖️ MEME DÉFENSE</div>
       <div class="topbar-actions">

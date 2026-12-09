@@ -3,7 +3,7 @@
 export const LIMITS = {
   MIN_PLAYERS: 4,
   MAX_PLAYERS: 8,
-  TWIST_MIN_PLAYERS: 6, // les Coups de théâtre ne sont actifs qu'à partir de 6 joueurs
+  TWIST_MIN_PLAYERS: 4, // les Coups de théâtre sont actifs à partir de 4 joueurs (donc dans toutes les parties)
   WIN_SCORE: 10,
   ALIBI_SECONDS: 30,
   TWIST_SECONDS: 5,

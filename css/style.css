@@ -714,3 +714,144 @@ input[type="text"]::placeholder {
     padding: 8px 10px;
   }
 }
+
+/* ======================================================================
+   Motion : intro en particules, entrée de l'accueil, easter egg
+   ====================================================================== */
+
+.app-shell {
+  position: relative;
+}
+
+.fx-ambient {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-shell > :not(canvas):not(.toast) {
+  position: relative;
+  z-index: 1;
+}
+
+.fx-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  background: var(--bg);
+  transition: opacity 0.45s ease;
+}
+
+.fx-overlay.fade {
+  opacity: 0;
+}
+
+/* Cache la page entre le chargement et le démarrage de l'intro (évite un flash de l'accueil) */
+html.intro-wait body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 49;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#screen-home > * {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+#screen-home > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+#screen-home > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+#screen-home > :nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+html.intro-wait #screen-home > *,
+html.intro-playing #screen-home > * {
+  animation: none;
+  opacity: 0;
+}
+
+.fx-egg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.objection {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  z-index: 61;
+  padding: 0.15em 0.5em;
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 900;
+  font-size: clamp(2rem, 11vw, 3.2rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  animation: objection-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both, objection-shake 0.45s 0.35s;
+}
+
+.objection.out {
+  animation: objection-out 0.5s ease forwards;
+}
+
+@keyframes objection-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(2.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+  }
+}
+
+@keyframes objection-shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -8px 3px; }
+  50% { translate: 7px -3px; }
+  75% { translate: -4px 2px; }
+}
+
+@keyframes objection-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-6deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(0.9);
+  }
+}

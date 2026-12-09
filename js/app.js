@@ -4,7 +4,7 @@ import * as ui from "./ui.js";
 import { Game, cleanName } from "./engine.js";
 import { HostNet, ClientNet, randomCode, normalizeCode } from "./net.js";
 import { attachBots, BOT_NAMES } from "./bots.js";
-import { LIMITS } from "./content.js";
+import { playIntro } from "./fx.js";
 
 const HOST_STATE_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
@@ -254,7 +254,7 @@ function startDemo(rawName) {
   stopRuntime();
   const pid = getPid();
   const game = Game.create({ code: "DÉMO", hostId: pid, hostName: name, debug: true });
-  const botIds = BOT_NAMES.slice(0, LIMITS.TWIST_MIN_PLAYERS - 1).map((botName, i) => {
+  const botIds = BOT_NAMES.map((botName, i) => {
     game.join(`bot-${i}`, botName);
     return `bot-${i}`;
   });
@@ -344,9 +344,21 @@ document.getElementById("resume-btn").addEventListener("click", e => {
   if (code) startHost(document.getElementById("name-input").value || local.get("md.name") || "Hôte", code);
 });
 
+function runIntro() {
+  const root = document.documentElement;
+  if (!root.classList.contains("intro-wait")) return; // décidé par le script en tête de page
+  root.classList.add("intro-playing");
+  root.classList.remove("intro-wait");
+  playIntro().then(() => {
+    root.classList.remove("intro-playing");
+    tab.set("md.intro", "1");
+  });
+}
+
 (function boot() {
   ui.showHome({ name: local.get("md.name") || "", code: prefilledCode() });
   refreshResume();
+  runIntro();
 
   // Rechargement de la page en pleine partie : on reprend là où on en était.
   let session = null;

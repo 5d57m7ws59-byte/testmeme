@@ -123,19 +123,17 @@ test("plaidoirie : le minuteur passe tout seul à l'interrogatoire", () => {
   assert.equal(game.s.phase, "interro");
 });
 
-test("pas de coup de théâtre sous 6 joueurs, un seul juré visé à partir de 6", () => {
-  const five = setup(5);
-  toInterro(five.game, five.clock);
-  assert.equal(five.game.s.r.twist, null);
-
-  const six = setup(6);
-  toInterro(six.game, six.clock);
-  const tw = six.game.s.r.twist;
-  assert.ok(tw);
-  assert.notEqual(tw.targetId, six.game.s.r.accusedId);
-  assert.notEqual(tw.targetId, six.game.s.r.lawyerId);
-  const withTwist = ids(six.game).filter(id => six.game.viewFor(id).twist);
-  assert.deepEqual(withTwist, [tw.targetId], "seule la cible voit le coup de théâtre");
+test("coup de théâtre dès 4 joueurs : un seul juré visé, jamais l'accusé ni l'avocat", () => {
+  for (const n of [4, 5, 8]) {
+    const { game, clock } = setup(n);
+    toInterro(game, clock);
+    const tw = game.s.r.twist;
+    assert.ok(tw, `coup de théâtre attendu à ${n} joueurs`);
+    assert.notEqual(tw.targetId, game.s.r.accusedId);
+    assert.notEqual(tw.targetId, game.s.r.lawyerId);
+    const withTwist = ids(game).filter(id => game.viewFor(id).twist);
+    assert.deepEqual(withTwist, [tw.targetId], "seule la cible voit le coup de théâtre");
+  }
 });
 
 test("coup de théâtre : accepter, refuser, expirer", () => {
