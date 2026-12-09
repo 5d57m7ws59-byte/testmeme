@@ -1,4 +1,4 @@
-# MEME DÉFENSE — Le Procès de l'Absurde
+# Tié pas menteuse ? — Le Procès de l'Absurde
 
 Jeu de société hybride (cartes physiques + application) pour 4 à 8 joueurs. Chacun joue sur son téléphone, à la même table.
 Site statique, sans base de données ni compte : déployé tel quel sur Vercel.
@@ -49,13 +49,14 @@ node --test tests/engine.test.mjs   # tests du moteur (Node 18+)
 ```
 
 ```
+assets/logo.png   logo du jeu (recadré depuis le fichier d'origine)
 index.html        pages (accueil, salle, rôle, plaidoirie, interrogatoire, vote, résultats, fin)
 css/style.css     styles
 js/content.js     cartes et constantes
 js/engine.js      moteur de jeu (côté hôte), vues personnalisées
 js/net.js         réseau pair-à-pair (hôte et joueurs)
 js/config.js      serveurs STUN / TURN
-js/fx.js          intro en particules, particules de l'accueil, easter egg
+js/fx.js          intro en particules (dessine le logo), particules de l'accueil, easter egg
 js/ui.js          affichage
 js/bots.js        bots du mode démo (utilisent le même moteur)
 js/app.js         assemblage, reprise après rechargement

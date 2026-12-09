@@ -93,7 +93,7 @@ export function init(handlers) {
 
   // Easter egg : 5 appuis rapides sur le logo.
   let taps = [];
-  document.querySelector(".brand").addEventListener("click", () => {
+  const tap = () => {
     const now = Date.now();
     taps = taps.filter(t => now - t < 2500);
     taps.push(now);
@@ -102,7 +102,8 @@ export function init(handlers) {
       // Avec « réduire les animations », on se contente du message.
       if (!fx.objection()) toast("🔨 OBJECTION ! Silence dans la salle !");
     }
-  });
+  };
+  document.querySelectorAll(".brand-logo").forEach(logo => logo.addEventListener("click", tap));
 
   setInterval(tickTimers, 250);
 }

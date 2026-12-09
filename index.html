@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#121218" />
-  <title>MEME DÉFENSE — Le Procès de l'Absurde</title>
+  <title>Tié pas menteuse ? — Le Procès de l'Absurde</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="assets/logo.png" />
   <link rel="stylesheet" href="css/style.css" />
   <script>
     // Intro en particules : une seule fois par onglet, pas quand on rejoint par lien ni quand on reprend une partie.
@@ -25,7 +26,7 @@
   <div class="app-shell">
     <canvas id="fx-ambient" class="fx-ambient" aria-hidden="true"></canvas>
     <header class="topbar">
-      <div class="brand">⚖️ MEME DÉFENSE</div>
+      <div class="brand"><img class="brand-logo" src="assets/logo.png" width="1000" height="611" alt="Tié pas menteuse ?" /></div>
       <div class="topbar-actions">
         <span id="round-indicator" class="pill hidden">Manche 1</span>
         <button id="reroll-btn" class="btn-ghost hidden" type="button" title="Changer de rôle (démo)">🎲 Rôle</button>
@@ -38,10 +39,10 @@
 
     <!-- ÉCRAN 0 : ACCUEIL -->
     <section id="screen-home" class="screen active">
-      <div class="hero-card">
-        <span class="badge-purple">JEU HYBRIDE • CARTES + APP</span>
+      <div class="hero-card home-hero">
+        <img class="home-logo brand-logo" src="assets/logo.png" width="1000" height="611" alt="Tié pas menteuse ?" />
         <h1>Le Procès de l'Absurde</h1>
-        <p class="muted">Chacun joue sur son téléphone, à la même table, avec ses 4 cartes Situation et ses 4 cartes Mème. 4 à 8 joueurs.</p>
+        <p class="muted">Jeu hybride cartes + app : chacun joue sur son téléphone, à la même table, avec ses 4 cartes Situation et ses 4 cartes Mème. 4 à 8 joueurs.</p>
       </div>
 
       <div class="card">

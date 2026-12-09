@@ -152,183 +152,184 @@ function ambientFrame(now) {
 
 // ================================================================ intro
 
-// Les particules arrivent de toutes parts, dessinent « MEME DÉFENSE », puis éclatent et révèlent l'accueil.
+function loadLogo() {
+  return new Promise(resolve => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(null), 3000); // pas de logo à temps : on écrit le titre en texte
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(null);
+    };
+    img.src = "assets/logo.png";
+  });
+}
+
+// Les particules arrivent de toutes parts, dessinent le logo avec ses vraies couleurs, puis éclatent et révèlent l'accueil.
 // Un toucher, un clic ou une touche passe l'intro. Résout quand l'overlay a disparu.
 export function playIntro() {
   if (prefersReducedMotion()) return Promise.resolve();
+  return loadLogo().then(logo => new Promise(resolve => runIntro(logo, resolve)));
+}
 
-  return new Promise(resolve => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const canvas = document.createElement("canvas");
-    canvas.className = "fx-overlay";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.append(canvas);
-    const ctx = fitCanvas(canvas, w, h);
+function runIntro(logo, resolve) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const canvas = document.createElement("canvas");
+  canvas.className = "fx-overlay";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.append(canvas);
+  const ctx = fitCanvas(canvas, w, h);
 
-    // 1. On écrit le titre sur un canevas invisible et on en relève les points.
-    const off = document.createElement("canvas");
-    off.width = w;
-    off.height = h;
-    const octx = off.getContext("2d", { willReadFrequently: true });
-    const family = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
+  // 1. On dessine le logo sur un canevas invisible et on en relève les points (position + couleur).
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  const family = '"Avenir Next", "Segoe UI", system-ui, sans-serif';
+  const centerY = h * 0.46;
+  let subtitleY;
+  let subtitleSize;
+
+  if (logo) {
+    const scale = Math.min((w * 0.92) / logo.naturalWidth, (h * 0.5) / logo.naturalHeight);
+    const dw = logo.naturalWidth * scale;
+    const dh = logo.naturalHeight * scale;
+    octx.drawImage(logo, (w - dw) / 2, centerY - dh / 2, dw, dh);
+    subtitleY = centerY + dh / 2 + 30;
+    subtitleSize = Math.max(13, dw * 0.04);
+  } else {
     let size = Math.min(w * 0.22, 96);
     octx.font = `900 ${size}px ${family}`;
-    const widest = Math.max(octx.measureText("MEME").width, octx.measureText("DÉFENSE").width);
+    const widest = Math.max(octx.measureText("TIÉ PAS").width, octx.measureText("MENTEUSE ?").width);
     if (widest > w * 0.86) size *= (w * 0.86) / widest;
     octx.font = `900 ${size}px ${family}`;
     octx.fillStyle = "#fff";
     octx.textAlign = "center";
     octx.textBaseline = "middle";
-    const cy = h * 0.46;
-    octx.fillText("MEME", w / 2, cy - size * 0.55);
-    octx.fillText("DÉFENSE", w / 2, cy + size * 0.55);
-    // Balance de la justice, tracée en traits épais pour obtenir assez de points.
-    const iy = cy - size * 1.75;
-    const sc = size * 0.55;
-    const mid = w / 2;
-    octx.strokeStyle = "#fff";
-    octx.lineWidth = Math.max(4, size * 0.075);
-    octx.lineCap = "round";
-    octx.lineJoin = "round";
-    octx.beginPath();
-    octx.moveTo(mid, iy - sc * 0.75);
-    octx.lineTo(mid, iy + sc * 0.85); // fût
-    octx.moveTo(mid - sc * 0.45, iy + sc * 0.85);
-    octx.lineTo(mid + sc * 0.45, iy + sc * 0.85); // socle
-    octx.moveTo(mid - sc, iy - sc * 0.45);
-    octx.lineTo(mid + sc, iy - sc * 0.45); // fléau
-    for (const side of [-1, 1]) {
-      const bx = mid + side * sc;
-      octx.moveTo(bx, iy - sc * 0.45);
-      octx.lineTo(bx - sc * 0.38, iy + sc * 0.25);
-      octx.moveTo(bx, iy - sc * 0.45);
-      octx.lineTo(bx + sc * 0.38, iy + sc * 0.25);
-      octx.moveTo(bx - sc * 0.45, iy + sc * 0.25);
-      octx.lineTo(bx + sc * 0.45, iy + sc * 0.25); // plateau
+    octx.fillText("TIÉ PAS", w / 2, centerY - size * 0.55);
+    octx.fillText("MENTEUSE ?", w / 2, centerY + size * 0.55);
+    subtitleY = centerY + size * 1.4;
+    subtitleSize = Math.max(13, size * 0.19);
+  }
+
+  const data = octx.getImageData(0, 0, w, h).data;
+  let step = Math.max(3, Math.round(w / 130));
+  let targets = [];
+  do {
+    targets = [];
+    for (let y = 0; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        const i = (y * w + x) * 4;
+        if (data[i + 3] > 140) targets.push([x, y, data[i], data[i + 1], data[i + 2]]);
+      }
     }
-    octx.stroke();
+    step++;
+  } while (targets.length > 3200);
+  const cell = step - 1; // pas de la grille retenue
+  const dot = Math.max(2, cell * 0.85);
 
-    const data = octx.getImageData(0, 0, w, h).data;
-    let step = Math.max(3, Math.round(w / 120));
-    let targets = [];
-    do {
-      targets = [];
-      for (let y = 0; y < h; y += step) {
-        for (let x = 0; x < w; x += step) {
-          if (data[(y * w + x) * 4 + 3] > 140) targets.push([x, y]);
-        }
-      }
-      step++;
-    } while (targets.length > 1900);
-
-    // 2. Chaque particule part d'un bord de l'écran et rejoint sa place.
-    const reach = Math.hypot(w, h) * 0.6;
-    const parts = targets.map(([tx, ty]) => {
-      const a = rand(0, TAU);
-      const colorIndex = Math.min(COLORS.length - 1, Math.floor((tx / w) * COLORS.length + rand(-0.5, 0.5)));
-      return {
-        sx: w / 2 + Math.cos(a) * reach,
-        sy: h / 2 + Math.sin(a) * reach,
-        tx, ty,
-        delay: rand(0, 0.55),
-        r: rand(1.1, 1.9),
-        c: COLORS[Math.max(0, colorIndex)],
-        vx: 0, vy: 0
-      };
-    });
-
-    const GATHER = 1.5;
-    const HOLD_UNTIL = 2.4;
-    const END = 3.2;
-    let start = performance.now();
-    let finished = false;
-
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      cleanup();
-      canvas.classList.add("fade");
-      setTimeout(() => {
-        canvas.remove();
-        resolve();
-      }, 450);
+  // 2. Chaque particule part d'un bord de l'écran et rejoint sa place.
+  const reach = Math.hypot(w, h) * 0.6;
+  const parts = targets.map(([tx, ty, r, g, b]) => {
+    const a = rand(0, TAU);
+    return {
+      sx: w / 2 + Math.cos(a) * reach,
+      sy: h / 2 + Math.sin(a) * reach,
+      tx, ty,
+      delay: rand(0, 0.55),
+      c: `rgb(${r},${g},${b})`,
+      vx: 0, vy: 0
     };
-    const skip = () => {
-      const t = (performance.now() - start) / 1000;
-      if (t < HOLD_UNTIL) start -= (HOLD_UNTIL - t) * 1000; // saute directement à l'éclatement
-    };
-    const cleanup = () => {
-      window.removeEventListener("pointerdown", skip);
-      window.removeEventListener("keydown", skip);
-    };
-    window.addEventListener("pointerdown", skip);
-    window.addEventListener("keydown", skip);
-    canvas.style.cursor = "pointer";
-
-    let exploded = false;
-    const frame = now => {
-      if (finished) return;
-      const t = (now - start) / 1000;
-      ctx.clearRect(0, 0, w, h);
-
-      if (t >= HOLD_UNTIL && !exploded) {
-        exploded = true;
-        parts.forEach(p => {
-          // position actuelle -> vitesse dirigée vers l'extérieur
-          const dx = p.tx - w / 2;
-          const dy = p.ty - h * 0.46;
-          const d = Math.hypot(dx, dy) || 1;
-          const speed = rand(120, 520);
-          p.vx = (dx / d) * speed + rand(-60, 60);
-          p.vy = (dy / d) * speed + rand(-60, 60) - 80;
-          p.ex = p.x ?? p.tx; // on éclate depuis la position atteinte
-          p.ey = p.y ?? p.ty;
-        });
-      }
-
-      const fadeOut = clamp01((t - HOLD_UNTIL) / (END - HOLD_UNTIL));
-      for (const p of parts) {
-        let x;
-        let y;
-        if (!exploded) {
-          const k = easeOutCubic(clamp01((t - p.delay) / (GATHER - p.delay + 0.2)));
-          x = p.sx + (p.tx - p.sx) * k;
-          y = p.sy + (p.ty - p.sy) * k;
-          if (k >= 1) {
-            // petit scintillement pendant que le titre est tenu
-            x += Math.sin(t * 6 + p.tx) * 0.5;
-            y += Math.cos(t * 5 + p.ty) * 0.5;
-          }
-        } else {
-          const dtE = t - HOLD_UNTIL;
-          x = p.ex + p.vx * dtE;
-          y = p.ey + p.vy * dtE + 220 * dtE * dtE; // un peu de gravité
-        }
-        p.x = x;
-        p.y = y;
-        ctx.globalAlpha = exploded ? 1 - easeInOut(fadeOut) : 1;
-        ctx.fillStyle = p.c;
-        ctx.fillRect(x, y, p.r * 2, p.r * 2);
-      }
-
-      // sous-titre qui apparaît quand le titre est formé
-      const sub = clamp01((t - 1.3) / 0.5) * (1 - clamp01((t - HOLD_UNTIL) / 0.4));
-      if (sub > 0) {
-        ctx.globalAlpha = sub;
-        ctx.fillStyle = "#f4f4f8";
-        ctx.font = `600 ${Math.max(13, size * 0.19)}px ${family}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("LE PROCÈS DE L'ABSURDE", w / 2, cy + size * 1.4);
-      }
-      ctx.globalAlpha = 1;
-
-      if (t >= END) return finish();
-      requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
   });
+
+  const GATHER = 1.5;
+  const HOLD_UNTIL = 2.4;
+  const END = 3.2;
+  let start = performance.now();
+  let finished = false;
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+    canvas.classList.add("fade");
+    setTimeout(() => {
+      canvas.remove();
+      resolve();
+    }, 450);
+  };
+  const skip = () => {
+    const t = (performance.now() - start) / 1000;
+    if (t < HOLD_UNTIL) start -= (HOLD_UNTIL - t) * 1000; // saute directement à l'éclatement
+  };
+  const cleanup = () => {
+    window.removeEventListener("pointerdown", skip);
+    window.removeEventListener("keydown", skip);
+  };
+  window.addEventListener("pointerdown", skip);
+  window.addEventListener("keydown", skip);
+  canvas.style.cursor = "pointer";
+
+  let exploded = false;
+  const frame = now => {
+    if (finished) return;
+    const t = (now - start) / 1000;
+    ctx.clearRect(0, 0, w, h);
+
+    if (t >= HOLD_UNTIL && !exploded) {
+      exploded = true;
+      parts.forEach(p => {
+        const dx = p.tx - w / 2;
+        const dy = p.ty - centerY;
+        const d = Math.hypot(dx, dy) || 1;
+        const speed = rand(120, 520);
+        p.vx = (dx / d) * speed + rand(-60, 60);
+        p.vy = (dy / d) * speed + rand(-60, 60) - 80;
+        p.ex = p.x ?? p.tx; // on éclate depuis la position atteinte
+        p.ey = p.y ?? p.ty;
+      });
+    }
+
+    const fadeOut = clamp01((t - HOLD_UNTIL) / (END - HOLD_UNTIL));
+    for (const p of parts) {
+      let x;
+      let y;
+      if (!exploded) {
+        const k = easeOutCubic(clamp01((t - p.delay) / (GATHER - p.delay + 0.2)));
+        x = p.sx + (p.tx - p.sx) * k;
+        y = p.sy + (p.ty - p.sy) * k;
+      } else {
+        const dtE = t - HOLD_UNTIL;
+        x = p.ex + p.vx * dtE;
+        y = p.ey + p.vy * dtE + 220 * dtE * dtE; // un peu de gravité
+      }
+      p.x = x;
+      p.y = y;
+      ctx.globalAlpha = exploded ? 1 - easeInOut(fadeOut) : 1;
+      ctx.fillStyle = p.c;
+      ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot);
+    }
+
+    // sous-titre qui apparaît quand le logo est formé
+    const sub = clamp01((t - 1.3) / 0.5) * (1 - clamp01((t - HOLD_UNTIL) / 0.4));
+    if (sub > 0) {
+      ctx.globalAlpha = sub;
+      ctx.fillStyle = "#f4f4f8";
+      ctx.font = `600 ${subtitleSize}px ${family}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("LE PROCÈS DE L'ABSURDE", w / 2, subtitleY);
+    }
+    ctx.globalAlpha = 1;
+
+    if (t >= END) return finish();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 
 // ============================================================ easter egg

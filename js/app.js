@@ -322,7 +322,7 @@ ui.init({
   onShare: async () => {
     if (!runtime || !runtime.code) return;
     const url = shareUrl();
-    const data = { title: "MEME DÉFENSE", text: `Rejoins ma salle MEME DÉFENSE ! Code : ${runtime.code}`, url };
+    const data = { title: "Tié pas menteuse ?", text: `Rejoins ma salle Tié pas menteuse ? Code : ${runtime.code}`, url };
     if (navigator.share) {
       try {
         await navigator.share(data);

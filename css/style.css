@@ -871,3 +871,38 @@ html.intro-playing #screen-home > * {
 #twist-validation-card.attention {
   order: -1;
 }
+
+/* Logo */
+.brand {
+  display: flex;
+  align-items: center;
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-hero {
+  text-align: center;
+}
+
+.home-hero .home-logo {
+  width: min(100%, 340px);
+  height: auto;
+  margin: -6px auto 2px;
+}
+
+.home-hero h1 {
+  font-size: 1.15rem;
+  margin: 2px 0 8px;
+}
+
+/* Sur l'accueil le grand logo remplace celui de l'en-tête */
+.app-shell:has(#screen-home.active) .topbar {
+  display: none;
+}
