@@ -855,3 +855,14 @@ html.intro-playing #screen-home > * {
     transform: translate(-50%, -50%) rotate(-6deg) scale(0.9);
   }
 }
+
+/* Signature discrète tout en bas de l'app */
+.credit {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  opacity: 0.4;
+  user-select: none;
+}
