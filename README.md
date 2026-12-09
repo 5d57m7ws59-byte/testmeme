@@ -16,7 +16,7 @@ Site statique, sans base de données ni compte : déployé tel quel sur Vercel.
 |---|---|
 | Rôles | Un Accusé (statut secret COUPABLE ou INNOCENT), un Avocat secret (connaît le statut), les autres sont Jurés. Chacun ne voit que son propre rôle. L'Accusé change à chaque manche (tous passent à la barre à tour de rôle). |
 | Plaidoirie | 30 s, démarrée par l'Accusé. |
-| Interrogatoire | Pas de minuteur. Chaque joueur passe au vote avec « PASSER AU VOTE ». Dès 4 joueurs, un juré tiré au sort reçoit à la place de la bannière un **Coup de théâtre** (5 s pour accepter ou refuser). L'Accusé ne reçoit aucune notification. |
+| Interrogatoire | Pas de minuteur. Chaque joueur passe au vote avec « PASSER AU VOTE ». Dès 4 joueurs, un juré tiré au sort reçoit à la place de la bannière un **Coup de théâtre** (8 s pour accepter ou refuser). L'Accusé ne reçoit aucune notification. |
 | Vote | Verdict INNOCENT / COUPABLE + chasse à l'Avocat (optionnelle, réservée aux Jurés). Le Pot-de-vin verrouille le vote sur INNOCENT. |
 | Résolution | Si le verdict de la majorité est l'**inverse** du statut réel (bluff réussi) : Accusé +2, Avocat +1. Sinon chaque Juré qui a voté juste gagne +1. En cas d'égalité des votes, la défense l'emporte. Avocat démasqué par la majorité des jurés : -1 (le score ne descend jamais sous 0). |
 | Coup de théâtre | Si accepté, la table valide la mission (majorité de OUI) : +1 pour le joueur. |

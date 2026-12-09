@@ -863,6 +863,11 @@ html.intro-playing #screen-home > * {
   font-size: 0.65rem;
   letter-spacing: 0.04em;
   color: var(--muted);
-  opacity: 0.4;
+  opacity: 0.6;
   user-select: none;
+}
+
+/* Validation du coup de théâtre : en tête de l'écran de résultats tant que le joueur doit voter */
+#twist-validation-card.attention {
+  order: -1;
 }

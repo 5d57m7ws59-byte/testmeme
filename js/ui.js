@@ -382,6 +382,7 @@ function renderResults(view) {
   if (tw) {
     $("twist-reveal-text").textContent = `${tw.playerName} avait la mission « ${tw.title} ». ${tw.question}`;
     show("twist-vote-buttons", tw.canVote);
+    $("twist-validation-card").classList.toggle("attention", tw.canVote); // remonte en tête de page tant qu'il faut voter
     const status = $("twist-validation-status");
     show("twist-validation-status", !tw.canVote);
     if (!tw.pending) status.textContent = tw.ok ? "→ Validé (+1 pt) !" : "→ Non validé (0 pt).";

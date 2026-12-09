@@ -7,7 +7,11 @@ const PEER_PREFIX = "memedefense-";
 const PEER_OPTIONS = { debug: 0, config: { iceServers: ICE_SERVERS } };
 const ATTEMPT_TIMEOUT_MS = 12000; // une tentative de connexion qui n'aboutit pas en 12 s est abandonnée
 const HELLO_TIMEOUT_MS = 8000; // lien ouvert mais l'hôte ne répond pas
+const ICE_TIMEOUT_MS = 22000; // une fois l'hôte joint, on laisse jusqu'à 22 s à la négociation réseau
 const MAX_FIRST_ATTEMPTS = 3;
+const DEBUG = new URLSearchParams(location.search).has("debug");
+const NOT_FOUND_RETRY_MS = 4000; // salle pas (encore) enregistrée : on rappelle toutes les 4 s…
+const NOT_FOUND_MAX_MS = 45000; // …pendant 45 s, le temps que l'hôte crée sa salle
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans I, O, 0, 1 (confusions à l'oral)
 const PING_EVERY_MS = 4000;
 const DEAD_AFTER_MS = 13000;
@@ -202,6 +206,7 @@ export class ClientNet {
   }
 
   start() {
+    this.startedAt = Date.now();
     this._connect();
     this._pingTimer = setInterval(() => this._ping(), PING_EVERY_MS);
     this._visibility = () => {
@@ -211,13 +216,22 @@ export class ClientNet {
     window.addEventListener("online", this._visibility);
   }
 
+  // Message de progression ; avec ?debug=1 on ajoute l'état ICE et le type des candidats locaux (diagnostic réseau).
+  say(message) {
+    if (!DEBUG) return this.onProgress(message);
+    const types = [...new Set(this.localTypes || [])].join(",") || "-";
+    this.onProgress(`${message} [ice=${this.ice || "-"} local=${types}]`);
+  }
+
+  // Connexion complète : nouveau lien avec le serveur de mise en relation, puis appel de l'hôte.
   _connect() {
     if (this.closed) return;
     this.onStatus("connecting");
     this._teardown();
     this.stage = "signaling";
     this.ice = "";
-    this.onProgress(this.attempts ? `Nouvelle tentative (${this.attempts + 1}/${MAX_FIRST_ATTEMPTS})…` : "Connexion au serveur de salles…");
+    if (this.attempts) this.say(`Nouvelle tentative (${this.attempts + 1}/${MAX_FIRST_ATTEMPTS})…`);
+    else if (!this.waitingRoom) this.say("Connexion au serveur de salles…");
 
     clearTimeout(this._attemptTimer);
     this._attemptTimer = setTimeout(() => this._lost(), ATTEMPT_TIMEOUT_MS);
@@ -225,45 +239,122 @@ export class ClientNet {
     const peer = new window.Peer(PEER_OPTIONS);
     this.peer = peer;
 
-    peer.on("open", () => {
-      if (this.closed || this.peer !== peer) return;
-      this.stage = "host";
-      this.onProgress("Contact de l'hôte…");
-      const conn = peer.connect(peerIdFor(this.code), { serialization: "json", reliable: true });
-      this.conn = conn;
-      const pc = conn.peerConnection;
-      if (pc) {
-        pc.addEventListener("iceconnectionstatechange", () => {
-          if (this.conn !== conn) return;
-          this.ice = pc.iceConnectionState;
-          if (this.ice === "checking") this.onProgress("Négociation de la connexion avec l'hôte…");
-          if (this.ice === "failed") this._lost();
-        });
-      }
-      conn.on("open", () => {
-        clearTimeout(this._attemptTimer);
-        this.lastHeard = Date.now();
-        conn.send({ t: "hello", pid: this.pid, name: this.name });
-        clearTimeout(this._helloTimer);
-        this._helloTimer = setTimeout(() => this._lost(), HELLO_TIMEOUT_MS);
-      });
-      // On ignore les événements d'une ancienne connexion que nous venons de fermer nous-mêmes.
-      conn.on("data", msg => this.conn === conn && this._onData(msg));
-      conn.on("close", () => this.conn === conn && this._lost());
-      conn.on("error", () => this.conn === conn && this._lost());
-    });
+    peer.on("open", () => this._dial(peer));
     peer.on("disconnected", () => {
       if (!peer.destroyed && !this.closed && this.peer === peer) peer.reconnect();
     });
     peer.on("error", err => {
       if (this.closed || this.peer !== peer) return;
-      if (err.type === "peer-unavailable" && !this.everConnected && this.attempts >= 1) {
-        this.onFatal("Salle introuvable. Vérifiez le code, ou demandez à l'hôte de rouvrir l'application.");
-        this.close();
+      if (err.type === "peer-unavailable" && !this.everConnected) {
+        // La salle n'existe pas (encore) : on actualise automatiquement, sur le même lien serveur, avant d'abandonner.
+        if (Date.now() - this.startedAt > NOT_FOUND_MAX_MS) {
+          this.close();
+          this.onFatal(`Salle ${this.code} introuvable. Vérifiez le code, ou demandez à l'hôte de créer ou rouvrir sa salle.`);
+          return;
+        }
+        this.waitingRoom = true;
+        this.say(`La salle ${this.code} n'existe pas encore… nouvelle tentative automatique.`);
+        this._pollRoom();
         return;
       }
       this._lost();
     });
+  }
+
+  // Appel de l'hôte sur un lien serveur déjà ouvert.
+  _dial(peer) {
+    if (this.closed || this.peer !== peer) return;
+    this._dropConn();
+    this.stage = "host";
+    this.ice = "";
+    this.localTypes = [];
+    if (!this.waitingRoom) this.say("Contact de l'hôte…");
+    clearTimeout(this._attemptTimer);
+    // Pendant l'attente d'une salle absente, c'est _pollRoom qui borne la durée (45 s).
+    if (!this.waitingRoom) this._attemptTimer = setTimeout(() => this._lost(), ATTEMPT_TIMEOUT_MS);
+
+    const conn = peer.connect(peerIdFor(this.code), { serialization: "json", reliable: true });
+    this.conn = conn;
+    const pc = conn.peerConnection;
+    if (pc) {
+      pc.addEventListener("icecandidate", e => {
+        if (e.candidate && this.conn === conn) this.localTypes.push(e.candidate.type);
+      });
+      pc.addEventListener("iceconnectionstatechange", () => {
+        if (this.conn !== conn) return;
+        this.ice = pc.iceConnectionState;
+        if (this.ice === "checking") this._iceChecking();
+        if (this.ice === "failed") this._lost();
+      });
+    }
+    conn.on("open", () => {
+      this.waitingRoom = false;
+      clearTimeout(this._attemptTimer);
+      clearTimeout(this._dialTimer);
+      this._dialTimer = null;
+      clearInterval(this._iceTicker);
+      this.lastHeard = Date.now();
+      conn.send({ t: "hello", pid: this.pid, name: this.name });
+      clearTimeout(this._helloTimer);
+      this._helloTimer = setTimeout(() => this._lost(), HELLO_TIMEOUT_MS);
+    });
+    // On ignore les événements d'une ancienne connexion que nous venons de fermer nous-mêmes.
+    conn.on("data", msg => this.conn === conn && this._onData(msg));
+    conn.on("close", () => this.conn === conn && this._lost());
+    conn.on("error", () => this.conn === conn && this._lost());
+  }
+
+  // L'hôte a répondu : les deux téléphones cherchent un chemin réseau. Sur certains réseaux c'est lent
+  // mais ça finit par aboutir : on laisse plus de temps et on affiche le temps écoulé.
+  _iceChecking() {
+    this.waitingRoom = false;
+    this._iceStart = Date.now();
+    clearTimeout(this._attemptTimer);
+    this._attemptTimer = setTimeout(() => this._lost(), ICE_TIMEOUT_MS);
+    clearInterval(this._iceTicker);
+    const tick = () => {
+      const seconds = Math.round((Date.now() - this._iceStart) / 1000);
+      this.say(
+        seconds >= 8
+          ? `Négociation en cours… ${seconds} s. Réseau lent : êtes-vous bien sur le même Wi-Fi que l'hôte ?`
+          : `Négociation de la connexion avec l'hôte… ${seconds} s`
+      );
+    };
+    tick();
+    this._iceTicker = setInterval(tick, 1000);
+  }
+
+  // Salle absente : le serveur ne renvoie « introuvable » que de temps en temps, donc on ne s'appuie pas dessus.
+  // On rappelle l'hôte à intervalle fixe, jusqu'à ce que la salle apparaisse ou que 45 s se soient écoulées.
+  _pollRoom() {
+    clearTimeout(this._attemptTimer);
+    if (this._dialTimer) return; // boucle déjà en cours
+    const peer = this.peer;
+    const step = () => {
+      this._dialTimer = null;
+      if (this.closed || this.peer !== peer || !this.waitingRoom) return;
+      if (Date.now() - this.startedAt > NOT_FOUND_MAX_MS) {
+        this.close();
+        this.onFatal(`Salle ${this.code} introuvable. Vérifiez le code, ou demandez à l'hôte de créer ou rouvrir sa salle.`);
+        return;
+      }
+      this._dial(peer);
+      this._dialTimer = setTimeout(step, NOT_FOUND_RETRY_MS);
+    };
+    this._dialTimer = setTimeout(step, NOT_FOUND_RETRY_MS);
+  }
+
+  _dropConn() {
+    clearInterval(this._iceTicker);
+    if (this.conn) {
+      const conn = this.conn;
+      this.conn = null; // avant close() : l'événement « close » sera ignoré
+      try {
+        conn.close();
+      } catch (_) {
+        /* déjà fermée */
+      }
+    }
   }
 
   _diagnosis() {
@@ -319,6 +410,9 @@ export class ClientNet {
     }
     clearTimeout(this._attemptTimer);
     clearTimeout(this._helloTimer);
+    clearTimeout(this._dialTimer);
+    this._dialTimer = null;
+    clearInterval(this._iceTicker);
     this.onStatus("offline");
     const delay = Math.min(1500 * this.attempts, 6000);
     this._retryTimer = setTimeout(() => {
@@ -348,14 +442,9 @@ export class ClientNet {
   }
 
   _teardown() {
-    if (this.conn) {
-      try {
-        this.conn.close();
-      } catch (_) {
-        /* déjà fermée */
-      }
-      this.conn = null;
-    }
+    clearTimeout(this._dialTimer);
+    this._dialTimer = null;
+    this._dropConn();
     if (this.peer) {
       this.peer.destroy();
       this.peer = null;
@@ -368,6 +457,9 @@ export class ClientNet {
     clearTimeout(this._retryTimer);
     clearTimeout(this._attemptTimer);
     clearTimeout(this._helloTimer);
+    clearTimeout(this._dialTimer);
+    this._dialTimer = null;
+    clearInterval(this._iceTicker);
     document.removeEventListener("visibilitychange", this._visibility);
     window.removeEventListener("online", this._visibility);
     this._teardown();

@@ -151,12 +151,12 @@ test("coup de théâtre : accepter, refuser, expirer", () => {
       assert.ok(game.dispatch(target, { type: "twistRespond", accept: false }).ok);
       assert.equal(game.s.r.twist.status, "declined");
     } else if (scenario === "expire") {
-      clock.t += 5_100;
+      clock.t += LIMITS.TWIST_SECONDS * 1000 + 100;
       game.tick();
       assert.equal(game.s.r.twist.status, "expired");
       assert.equal(game.dispatch(target, { type: "twistRespond", accept: true }).ok, false);
     } else if (scenario === "lateAccept") {
-      clock.t += 6_500; // sans tick : l'hôte refuse quand même
+      clock.t += LIMITS.TWIST_SECONDS * 1000 + 1_500; // sans tick : l'hôte refuse quand même (tolérance de 1 s)
       assert.equal(game.dispatch(target, { type: "twistRespond", accept: true }).ok, false);
     } else {
       game.dispatch(target, { type: "openVote" });
