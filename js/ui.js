@@ -46,6 +46,7 @@ export function init(handlers) {
   });
   $("demo-btn").addEventListener("click", () => handlers.onDemo($("name-input").value));
   $("leave-btn").addEventListener("click", () => handlers.onLeave());
+  $("cancel-btn").addEventListener("click", () => handlers.onCancel());
   $("share-btn").addEventListener("click", () => handlers.onShare());
   $("copy-btn").addEventListener("click", () => handlers.onCopy());
 
@@ -103,10 +104,11 @@ export function showHome({ name = "", code = "" } = {}) {
   showScreen("home");
 }
 
-export function setBusy(busy, message = "") {
-  ["create-btn", "join-btn", "demo-btn"].forEach(id => ($(id).disabled = busy));
+export function setBusy(busy, message = "", { cancelable = false } = {}) {
+  ["create-btn", "join-btn", "demo-btn", "resume-btn"].forEach(id => ($(id).disabled = busy));
   $("home-status").textContent = message;
   show("home-status", busy && !!message);
+  show("cancel-btn", busy && cancelable);
   if (busy) setHomeError("");
 }
 
@@ -220,7 +222,7 @@ function renderLobby(view) {
     $("lobby-hint").textContent =
       missing > 0
         ? `Il manque ${missing} joueur${missing > 1 ? "s" : ""} (minimum ${LIMITS.MIN_PLAYERS}). Partagez le code de la salle.`
-        : `Coups de théâtre ${twists ? "activés" : "désactivés (à partir de 6 joueurs)"}. Gardez cet écran allumé : votre téléphone fait tourner la partie.`;
+        : `Coups de théâtre ${twists ? "activés" : "désactivés (à partir de 6 joueurs)"}. Gardez cet écran allumé : votre téléphone fait tourner la partie. Si un joueur n'arrive pas à rejoindre, qu'il se connecte au même Wi-Fi que vous.`;
   } else {
     const host = view.players.find(p => p.isHost);
     $("lobby-hint").textContent = `En attente du lancement par ${host ? host.name : "l'hôte"}…`;

@@ -210,7 +210,7 @@ function startClient(rawName, rawCode) {
     return;
   }
   stopRuntime();
-  ui.setBusy(true, "Connexion à la salle…");
+  ui.setBusy(true, "Connexion à la salle…", { cancelable: true });
   const pid = getPid();
   let gotView = false;
 
@@ -229,6 +229,9 @@ function startClient(rawName, rawCode) {
     },
     onStatus: status => {
       if (gotView) ui.setConnection(status === "online" ? "online" : "offline");
+    },
+    onProgress: message => {
+      if (!gotView) ui.setBusy(true, message, { cancelable: true });
     },
     onFatal: message => backToHome(message),
     onError: message => ui.toast(message)
@@ -308,6 +311,7 @@ ui.init({
   onCreate: name => startHost(name),
   onJoin: (name, code) => startClient(name, code),
   onDemo: name => startDemo(name),
+  onCancel: () => backToHome(),
   onLeave: () => {
     if (!runtime) return;
     const closing = runtime.mode === "host";

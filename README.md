@@ -32,7 +32,7 @@ Site statique, sans base de données ni compte : déployé tel quel sur Vercel.
 ### Limites à connaître
 
 - **L'hôte doit garder son téléphone allumé et l'onglet ouvert** (l'app demande à l'écran de rester allumé). Si l'hôte quitte, la partie s'arrête.
-- Le pair-à-pair peut échouer sur certains réseaux très restrictifs (Wi-Fi d'établissement, 4G d'entreprise).
+- **Le pair-à-pair ne passe pas sur tous les réseaux.** Il n'y a pas de serveur relais (TURN) : les serveurs gratuits de PeerJS n'existent plus. Un joueur sur une 4G ou un Wi-Fi d'établissement qui interdit les connexions directes ne peut pas rejoindre ; au bout de ~40 s l'app lui explique pourquoi. Solution simple : se connecter au **même Wi-Fi que l'hôte**. Solution définitive : ajouter un serveur TURN dans `js/config.js` (compte chez un fournisseur de TURN, les identifiants y seraient visibles de tous les visiteurs).
 - Il faut un accès internet pour joindre le serveur de mise en relation PeerJS.
 - Pas de protection anti-triche contre un hôte qui ouvrirait les outils de développement de son navigateur : c'est un jeu entre amis.
 
@@ -54,6 +54,7 @@ css/style.css     styles
 js/content.js     cartes et constantes
 js/engine.js      moteur de jeu (côté hôte), vues personnalisées
 js/net.js         réseau pair-à-pair (hôte et joueurs)
+js/config.js      serveurs STUN / TURN
 js/ui.js          affichage
 js/bots.js        bots du mode démo (utilisent le même moteur)
 js/app.js         assemblage, reprise après rechargement

@@ -1,7 +1,13 @@
 // Réseau pair-à-pair (PeerJS / WebRTC). Aucun serveur à nous : le téléphone de l'hôte fait office de serveur,
 // PeerJS ne sert qu'à mettre les téléphones en relation (signalisation).
 
+import { ICE_SERVERS } from "./config.js";
+
 const PEER_PREFIX = "memedefense-";
+const PEER_OPTIONS = { debug: 0, config: { iceServers: ICE_SERVERS } };
+const ATTEMPT_TIMEOUT_MS = 12000; // une tentative de connexion qui n'aboutit pas en 12 s est abandonnée
+const HELLO_TIMEOUT_MS = 8000; // lien ouvert mais l'hôte ne répond pas
+const MAX_FIRST_ATTEMPTS = 3;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans I, O, 0, 1 (confusions à l'oral)
 const PING_EVERY_MS = 4000;
 const DEAD_AFTER_MS = 13000;
@@ -40,7 +46,7 @@ export class HostNet {
     return new Promise((resolve, reject) => {
       const tryOpen = () => {
         if (this.closed) return reject(new Error("closed"));
-        const peer = new window.Peer(peerIdFor(this.code), { debug: 0 });
+        const peer = new window.Peer(peerIdFor(this.code), PEER_OPTIONS);
         this.peer = peer;
         let settled = false;
 
@@ -176,7 +182,7 @@ export class HostNet {
 
 export class ClientNet {
   // handlers: onView(view), onStatus('connecting'|'online'|'offline'), onFatal(message)
-  constructor({ code, pid, name, onView, onStatus, onFatal, onError }) {
+  constructor({ code, pid, name, onView, onStatus, onFatal, onError, onProgress }) {
     this.code = code;
     this.pid = pid;
     this.name = name;
@@ -184,6 +190,9 @@ export class ClientNet {
     this.onStatus = onStatus;
     this.onFatal = onFatal;
     this.onError = onError || (() => {});
+    this.onProgress = onProgress || (() => {});
+    this.stage = "signaling"; // où la tentative en cours est bloquée : signaling | host
+    this.ice = "";
     this.peer = null;
     this.conn = null;
     this.closed = false;
@@ -206,42 +215,71 @@ export class ClientNet {
     if (this.closed) return;
     this.onStatus("connecting");
     this._teardown();
-    const peer = new window.Peer({ debug: 0 });
+    this.stage = "signaling";
+    this.ice = "";
+    this.onProgress(this.attempts ? `Nouvelle tentative (${this.attempts + 1}/${MAX_FIRST_ATTEMPTS})…` : "Connexion au serveur de salles…");
+
+    clearTimeout(this._attemptTimer);
+    this._attemptTimer = setTimeout(() => this._lost(), ATTEMPT_TIMEOUT_MS);
+
+    const peer = new window.Peer(PEER_OPTIONS);
     this.peer = peer;
 
     peer.on("open", () => {
       if (this.closed || this.peer !== peer) return;
+      this.stage = "host";
+      this.onProgress("Contact de l'hôte…");
       const conn = peer.connect(peerIdFor(this.code), { serialization: "json", reliable: true });
       this.conn = conn;
+      const pc = conn.peerConnection;
+      if (pc) {
+        pc.addEventListener("iceconnectionstatechange", () => {
+          if (this.conn !== conn) return;
+          this.ice = pc.iceConnectionState;
+          if (this.ice === "checking") this.onProgress("Négociation de la connexion avec l'hôte…");
+          if (this.ice === "failed") this._lost();
+        });
+      }
       conn.on("open", () => {
-        this.attempts = 0;
+        clearTimeout(this._attemptTimer);
         this.lastHeard = Date.now();
         conn.send({ t: "hello", pid: this.pid, name: this.name });
+        clearTimeout(this._helloTimer);
+        this._helloTimer = setTimeout(() => this._lost(), HELLO_TIMEOUT_MS);
       });
-      conn.on("data", msg => this._onData(msg));
-      conn.on("close", () => this._lost());
-      conn.on("error", () => this._lost());
+      // On ignore les événements d'une ancienne connexion que nous venons de fermer nous-mêmes.
+      conn.on("data", msg => this.conn === conn && this._onData(msg));
+      conn.on("close", () => this.conn === conn && this._lost());
+      conn.on("error", () => this.conn === conn && this._lost());
     });
     peer.on("disconnected", () => {
       if (!peer.destroyed && !this.closed && this.peer === peer) peer.reconnect();
     });
     peer.on("error", err => {
       if (this.closed || this.peer !== peer) return;
-      if (err.type === "peer-unavailable") {
-        if (!this.everConnected && this.attempts >= 1) {
-          this.onFatal("Salle introuvable. Vérifiez le code, ou demandez à l'hôte de rouvrir l'application.");
-          this.close();
-          return;
-        }
+      if (err.type === "peer-unavailable" && !this.everConnected && this.attempts >= 1) {
+        this.onFatal("Salle introuvable. Vérifiez le code, ou demandez à l'hôte de rouvrir l'application.");
+        this.close();
+        return;
       }
       this._lost();
     });
+  }
+
+  _diagnosis() {
+    if (this.stage === "signaling") {
+      return "Impossible de joindre le serveur de mise en relation. Votre réseau le bloque peut-être : essayez en 4G ou sur un autre Wi-Fi.";
+    }
+    return "Votre réseau n'autorise pas la connexion directe avec l'hôte (fréquent en 4G ou sur le Wi-Fi d'un établissement). Connectez-vous au même Wi-Fi que l'hôte, ou vérifiez que sa salle est toujours ouverte.";
   }
 
   _onData(msg) {
     if (!msg || typeof msg.t !== "string") return;
     this.lastHeard = Date.now();
     if (msg.t === "view") {
+      clearTimeout(this._helloTimer);
+      clearTimeout(this._attemptTimer);
+      this.attempts = 0;
       this.everConnected = true;
       this.onStatus("online");
       this.onView(msg.view);
@@ -273,11 +311,14 @@ export class ClientNet {
   _lost() {
     if (this.closed || this._retryTimer) return;
     this.attempts++;
-    if (!this.everConnected && this.attempts >= 6) {
-      this.onFatal("Impossible de joindre la salle. Vérifiez votre connexion et le code, puis réessayez.");
+    if (!this.everConnected && this.attempts >= MAX_FIRST_ATTEMPTS) {
+      const message = this._diagnosis();
       this.close();
+      this.onFatal(message);
       return;
     }
+    clearTimeout(this._attemptTimer);
+    clearTimeout(this._helloTimer);
     this.onStatus("offline");
     const delay = Math.min(1500 * this.attempts, 6000);
     this._retryTimer = setTimeout(() => {
@@ -325,6 +366,8 @@ export class ClientNet {
     this.closed = true;
     clearInterval(this._pingTimer);
     clearTimeout(this._retryTimer);
+    clearTimeout(this._attemptTimer);
+    clearTimeout(this._helloTimer);
     document.removeEventListener("visibilitychange", this._visibility);
     window.removeEventListener("online", this._visibility);
     this._teardown();
