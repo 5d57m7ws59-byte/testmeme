@@ -881,7 +881,7 @@ html.intro-playing #screen-home > * {
 .brand-logo {
   display: block;
   width: auto;
-  height: 44px;
+  height: 38px;
   -webkit-user-drag: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -892,14 +892,14 @@ html.intro-playing #screen-home > * {
 }
 
 .home-hero .home-logo {
-  width: min(100%, 340px);
+  width: min(62%, 220px);
   height: auto;
-  margin: -6px auto 2px;
+  margin: -4px auto 0;
 }
 
 .home-hero h1 {
-  font-size: 1.15rem;
-  margin: 2px 0 8px;
+  font-size: 1.05rem;
+  margin: 0 0 6px;
 }
 
 /* Sur l'accueil le grand logo remplace celui de l'en-tête */

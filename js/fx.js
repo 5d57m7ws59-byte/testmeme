@@ -195,7 +195,7 @@ function runIntro(logo, resolve) {
   let subtitleSize;
 
   if (logo) {
-    const scale = Math.min((w * 0.92) / logo.naturalWidth, (h * 0.5) / logo.naturalHeight);
+    const scale = Math.min((w * 0.74) / logo.naturalWidth, (h * 0.34) / logo.naturalHeight);
     const dw = logo.naturalWidth * scale;
     const dh = logo.naturalHeight * scale;
     octx.drawImage(logo, (w - dw) / 2, centerY - dh / 2, dw, dh);
@@ -217,7 +217,7 @@ function runIntro(logo, resolve) {
   }
 
   const data = octx.getImageData(0, 0, w, h).data;
-  let step = Math.max(3, Math.round(w / 130));
+  let step = 2;
   let targets = [];
   do {
     targets = [];
@@ -228,7 +228,7 @@ function runIntro(logo, resolve) {
       }
     }
     step++;
-  } while (targets.length > 3200);
+  } while (targets.length > 6000);
   const cell = step - 1; // pas de la grille retenue
   const dot = Math.max(2, cell * 0.85);
 
