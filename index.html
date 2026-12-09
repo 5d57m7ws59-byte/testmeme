@@ -2,464 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121218" />
   <title>MEME DÉFENSE — Le Procès de l'Absurde</title>
-  <style>
-    :root {
-      --bg: #121218;
-      --surface: #1c1c26;
-      --surface-2: #262635;
-      --text: #f4f4f8;
-      --muted: #9ca3af;
-      --purple: #7c3aed;
-      --purple-glow: rgba(124, 58, 237, 0.35);
-      --green: #10b981;
-      --red: #ef4444;
-      --gold: #f59e0b;
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: #09090d;
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 430px;
-      min-height: 100vh;
-      background: var(--bg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--surface-2);
-    }
-
-    .brand {
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      font-size: 1.05rem;
-    }
-
-    .topbar-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .screen {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    .hero-card, .card, .twist-card, .outcome-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 18px;
-      border: 1px solid var(--surface-2);
-    }
-
-    .hero-card h1 {
-      font-size: 1.6rem;
-      margin: 8px 0;
-    }
-
-    .muted {
-      color: var(--muted);
-      line-height: 1.45;
-      font-size: 0.92rem;
-    }
-
-    .small {
-      font-size: 0.82rem;
-    }
-
-    .center {
-      text-align: center;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .badge-purple, .badge-gold, .role-badge, .outcome-tag {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-
-    .badge-purple, .role-badge {
-      background: rgba(124, 58, 237, 0.2);
-      color: #c4b5fd;
-    }
-
-    .badge-gold {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fcd34d;
-    }
-
-    .room-box {
-      margin-top: 14px;
-      background: var(--surface-2);
-      padding: 12px;
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .room-box strong {
-      font-size: 1.25rem;
-      color: #c4b5fd;
-      letter-spacing: 2px;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-
-    .player-list, .scoreboard {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .player-list li, .scoreboard li {
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.92rem;
-    }
-
-    .alert-private {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      text-align: center;
-      padding: 8px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .role-card h2 {
-      font-size: 1.7rem;
-      margin: 8px 0 4px;
-    }
-
-    .secret-box {
-      margin: 14px 0;
-      padding: 14px;
-      border-radius: 12px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .secret-box.guilty {
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid var(--red);
-      color: #fca5a5;
-    }
-
-    .secret-box.innocent {
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid var(--green);
-      color: #6ee7b7;
-    }
-
-    .secret-box strong {
-      font-size: 1.45rem;
-      letter-spacing: 1px;
-    }
-
-    .accusation-box {
-      margin-top: 14px;
-      background: var(--surface-2);
-      padding: 14px;
-      border-radius: 12px;
-      border-left: 4px solid var(--purple);
-    }
-
-    .accusation-box.compact {
-      text-align: left;
-      font-size: 0.9rem;
-    }
-
-    .label-mini {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    .accusation-quote {
-      font-size: 1.05rem;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-
-    .info-banner {
-      margin-top: 12px;
-      padding: 10px;
-      background: rgba(124, 58, 237, 0.15);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .timer-ring {
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      border: 6px solid var(--purple);
-      box-shadow: 0 0 24px var(--purple-glow);
-      margin: 20px auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .timer-ring span {
-      font-size: 2.6rem;
-      font-weight: 800;
-    }
-
-    .notif-banner {
-      background: var(--surface-2);
-      border-left: 4px solid var(--green);
-      padding: 12px 14px;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.9rem;
-    }
-
-    .twist-card {
-      border: 1px solid var(--gold);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), var(--surface));
-    }
-
-    .twist-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .twist-timer {
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    .twist-card h3 {
-      margin-bottom: 6px;
-      color: #fde68a;
-    }
-
-    .twist-confirmed {
-      margin-top: 10px;
-      font-weight: 700;
-      color: var(--gold);
-      font-size: 0.9rem;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    button {
-      border: none;
-      border-radius: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--purple);
-      color: white;
-      padding: 14px 18px;
-      box-shadow: 0 4px 16px var(--purple-glow);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 12px;
-    }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #121218;
-      padding: 12px;
-      flex: 1;
-    }
-
-    .btn-ghost {
-      background: var(--surface-2);
-      color: var(--muted);
-      padding: 8px 12px;
-      font-size: 0.82rem;
-    }
-
-    .btn-small {
-      background: var(--surface-2);
-      color: #c4b5fd;
-      padding: 6px 10px;
-      font-size: 0.75rem;
-    }
-
-    .btn-large {
-      width: 100%;
-      font-size: 1rem;
-      margin-top: auto;
-    }
-
-    .vote-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .vote-btn {
-      padding: 18px 10px;
-      font-size: 1rem;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 2px solid transparent;
-    }
-
-    .vote-btn.innocent.selected {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: var(--green);
-      color: #6ee7b7;
-    }
-
-    .vote-btn.guilty.selected {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--red);
-      color: #fca5a5;
-    }
-
-    .candidate-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .candidate-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      border: 2px solid transparent;
-    }
-
-    .candidate-btn.selected {
-      border-color: var(--purple);
-      background: rgba(124, 58, 237, 0.25);
-    }
-
-    .outcome-card.bluff-win {
-      border-color: var(--green);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), var(--surface));
-    }
-
-    .outcome-card.juror-win {
-      border-color: var(--red);
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.2), var(--surface));
-    }
-
-    .outcome-card h2 {
-      margin: 8px 0 6px;
-      font-size: 1.45rem;
-    }
-
-    .verdict-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .pill {
-      background: var(--surface-2);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .delta-pos {
-      color: var(--green);
-      font-weight: 800;
-    }
-
-    .delta-neg {
-      color: var(--red);
-      font-weight: 800;
-    }
-
-    .warning-text {
-      color: var(--gold);
-      font-size: 0.85rem;
-      margin-top: 6px;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%96%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -467,38 +14,77 @@
       <div class="brand">⚖️ MEME DÉFENSE</div>
       <div class="topbar-actions">
         <span id="round-indicator" class="pill hidden">Manche 1</span>
-        <button id="reroll-btn" class="btn-ghost hidden" title="Changer de rôle (Test)">🎲 Rôle</button>
+        <button id="reroll-btn" class="btn-ghost hidden" type="button" title="Changer de rôle (démo)">🎲 Rôle</button>
+        <button id="leave-btn" class="btn-ghost hidden" type="button">Quitter</button>
       </div>
     </header>
 
-    <!-- ÉCRAN 1 : LOBBY -->
-    <section id="screen-lobby" class="screen active">
+    <div id="conn-banner" class="conn-banner hidden" role="status"></div>
+    <div id="toast" class="toast hidden" role="alert"></div>
+
+    <!-- ÉCRAN 0 : ACCUEIL -->
+    <section id="screen-home" class="screen active">
       <div class="hero-card">
         <span class="badge-purple">JEU HYBRIDE • CARTES + APP</span>
         <h1>Le Procès de l'Absurde</h1>
-        <p class="muted">Rejoignez la salle, préparez vos 4 cartes Situation et 4 cartes Mème, puis passez à la barre.</p>
+        <p class="muted">Chacun joue sur son téléphone, à la même table, avec ses 4 cartes Situation et ses 4 cartes Mème. 4 à 8 joueurs.</p>
+      </div>
+
+      <div class="card">
+        <label class="field" for="name-input">
+          <span class="label-mini">VOTRE PSEUDO</span>
+          <input id="name-input" type="text" maxlength="16" autocomplete="nickname" placeholder="Ex. Emma" />
+        </label>
+        <button id="create-btn" class="btn-primary btn-block" type="button">CRÉER UNE SALLE</button>
+
+        <div class="or"><span>ou rejoindre une salle</span></div>
+
+        <div class="join-row">
+          <label class="field grow" for="code-input">
+            <span class="label-mini">CODE SALLE</span>
+            <input id="code-input" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JURY4" />
+          </label>
+          <button id="join-btn" class="btn-secondary" type="button">REJOINDRE</button>
+        </div>
+        <p id="home-error" class="error-text hidden" role="alert"></p>
+        <p id="home-status" class="muted small hidden" role="status"></p>
+      </div>
+
+      <button id="resume-btn" class="btn-secondary hidden" type="button"></button>
+      <button id="demo-btn" class="btn-ghost" type="button">🤖 Tester seul avec des bots</button>
+    </section>
+
+    <!-- ÉCRAN 1 : SALLE D'ATTENTE -->
+    <section id="screen-lobby" class="screen">
+      <div class="hero-card">
+        <span class="badge-purple">SALLE D'ATTENTE</span>
+        <h1>Le Procès de l'Absurde</h1>
         <div class="room-box">
           <span>CODE SALLE</span>
-          <strong>JURY42</strong>
+          <strong id="room-code">-----</strong>
+        </div>
+        <div id="share-row" class="btn-row">
+          <button id="share-btn" class="btn-secondary grow" type="button">📤 Partager</button>
+          <button id="copy-btn" class="btn-secondary grow" type="button">📋 Copier le lien</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3>Joueurs connectés (<span id="player-count">6</span>/8)</h3>
-          <button id="toggle-players-btn" class="btn-small">Mode 6 joueurs (Coups de théâtre ON)</button>
+          <h3>Joueurs (<span id="player-count">1</span>/8)</h3>
         </div>
         <ul id="lobby-player-list" class="player-list"></ul>
       </div>
 
-      <button id="start-game-btn" class="btn-primary btn-large">LANCER LA PARTIE</button>
+      <p id="lobby-hint" class="muted center small"></p>
+      <button id="start-game-btn" class="btn-primary btn-large" type="button">LANCER LA PARTIE</button>
     </section>
 
-    <!-- ÉCRAN 2 : RÉVÉLATION DU RÔLE PRIVÉ -->
+    <!-- ÉCRAN 2 : RÔLE PRIVÉ -->
     <section id="screen-role" class="screen">
       <div class="alert-private">🔒 Écran privé — Ne montrez pas votre téléphone</div>
 
-      <div class="card role-card" id="role-container">
+      <div class="card role-card">
         <span id="my-role-badge" class="role-badge">VOTRE RÔLE</span>
         <h2 id="my-role-title">L'ACCUSÉ</h2>
         <p id="my-role-desc" class="muted"></p>
@@ -516,17 +102,18 @@
         <p id="accused-name-banner" class="info-banner hidden"></p>
       </div>
 
-      <button id="start-alibi-btn" class="btn-primary btn-large">DÉMARRER LA PLAIDOIRIE (30s)</button>
+      <p id="role-wait-msg" class="muted center hidden"></p>
+      <button id="start-alibi-btn" class="btn-primary btn-large" type="button">DÉMARRER LA PLAIDOIRIE (30s)</button>
     </section>
 
-    <!-- ÉCRAN 3 : PLAIDOIRIE (30s) -->
+    <!-- ÉCRAN 3 : PLAIDOIRIE -->
     <section id="screen-alibi" class="screen">
       <div class="card center">
         <span class="badge-purple">PHASE 1 — L'ALIBI</span>
         <h2 id="alibi-speaker-title">Plaidoirie en cours</h2>
         <p class="muted">L'Accusé pose sa carte <strong>Situation</strong> et sa carte <strong>Mème</strong> et présente sa défense.</p>
 
-        <div class="timer-ring">
+        <div class="timer-ring" role="timer" aria-live="off">
           <span id="alibi-timer">30</span>
           <small>sec</small>
         </div>
@@ -536,10 +123,10 @@
         </div>
       </div>
 
-      <button id="skip-timer-btn" class="btn-secondary">Passer à 0:00 (Test)</button>
+      <button id="end-alibi-btn" class="btn-secondary" type="button">Passer à 0:00</button>
     </section>
 
-    <!-- ÉCRAN 4 : INTERROGATOIRE & COUP DE THÉÂTRE CAMOUFLÉ -->
+    <!-- ÉCRAN 4 : INTERROGATOIRE (+ coup de théâtre camouflé) -->
     <section id="screen-interrogation" class="screen">
       <div id="notif-standard" class="notif-banner hidden">
         <strong>📣 PLAIDOIRIE TERMINÉE — Posez vos questions !</strong>
@@ -548,36 +135,42 @@
 
       <div id="notif-twist" class="twist-card hidden">
         <div class="twist-header">
-          <span class="badge-gold">⚡ COUP DE THÉÂTRE SECRET</span>
+          <span class="badge-gold">⚡ COUP DE THÉÂTRE !</span>
           <span id="twist-countdown" class="twist-timer">5s</span>
         </div>
-        <h3 id="twist-title">Le Témoin Gênant</h3>
+        <h3 id="twist-title"></h3>
         <p id="twist-desc"></p>
         <div id="twist-actions" class="btn-row">
-          <button id="accept-twist-btn" class="btn-gold">ACCEPTER (+1 PT)</button>
-          <button id="decline-twist-btn" class="btn-ghost">REFUSER</button>
+          <button id="accept-twist-btn" class="btn-gold" type="button">ACCEPTER (+1 PT)</button>
+          <button id="decline-twist-btn" class="btn-ghost" type="button">REFUSER</button>
         </div>
         <p id="twist-status-msg" class="twist-confirmed hidden"></p>
       </div>
 
       <div class="card center">
         <span class="badge-purple">PHASE 2 — L'INTERROGATOIRE</span>
-        <h2>Question piège au tribunal</h2>
-        <p class="muted">Pas de chronomètre : posez votre question à l'accusé, puis passez au vote dès que l'échange est terminé.</p>
+        <h2 id="interro-title">Question piège au tribunal</h2>
+        <p id="interro-text" class="muted"></p>
         <div class="accusation-box compact">
           <p id="interrogation-accusation-reminder"></p>
         </div>
       </div>
 
-      <button id="go-to-vote-btn" class="btn-primary btn-large">PASSER AU VOTE</button>
+      <button id="go-to-vote-btn" class="btn-primary btn-large" type="button">PASSER AU VOTE</button>
     </section>
 
     <!-- ÉCRAN 5 : VOTE SECRET -->
     <section id="screen-vote" class="screen">
       <div id="accused-waiting-box" class="card center hidden">
         <h2>⚖️ Délibération en cours</h2>
-        <p class="muted">Vous êtes l'Accusé : le tribunal vote actuellement sur votre sort...</p>
-        <button id="simulate-votes-btn" class="btn-primary">Révéler les votes du tribunal</button>
+        <p class="muted">Vous êtes l'Accusé : le tribunal vote sur votre sort…</p>
+        <p id="accused-votes-count" class="pill"></p>
+      </div>
+
+      <div id="vote-done-box" class="card center hidden">
+        <h2>✅ Vote enregistré</h2>
+        <p class="muted">Gardez votre poker face, le tribunal délibère.</p>
+        <p id="done-votes-count" class="pill"></p>
       </div>
 
       <div id="voter-panel">
@@ -586,27 +179,29 @@
           <h3>L'Accusé est-il coupable ou innocent ?</h3>
           <p id="bribe-lock-msg" class="warning-text hidden"></p>
           <div class="vote-grid">
-            <button id="vote-innocent-btn" class="vote-btn innocent" data-vote="INNOCENT">😇 INNOCENT</button>
-            <button id="vote-guilty-btn" class="vote-btn guilty" data-vote="COUPABLE">😈 COUPABLE</button>
+            <button id="vote-innocent-btn" class="vote-btn innocent" type="button" data-vote="INNOCENT">😇 INNOCENT</button>
+            <button id="vote-guilty-btn" class="vote-btn guilty" type="button" data-vote="COUPABLE">😈 COUPABLE</button>
           </div>
         </div>
 
         <div id="lawyer-hunt-card" class="card">
           <span class="badge-purple">2. CHASSE À L'AVOCAT (OPTIONNEL)</span>
           <h3>Qui est l'Avocat secret ?</h3>
-          <p class="muted small">Si la majorité le démasque, il perd -1 point.</p>
+          <p class="muted small">Si la majorité des jurés le démasque, il perd -1 point.</p>
           <div id="lawyer-candidates" class="candidate-grid"></div>
         </div>
 
-        <button id="submit-vote-btn" class="btn-primary btn-large" disabled>VALIDER MON VOTE</button>
+        <button id="submit-vote-btn" class="btn-primary btn-large" type="button" disabled>VALIDER MON VOTE</button>
       </div>
+
+      <button id="force-resolve-btn" class="btn-secondary hidden" type="button">Dépouiller maintenant (hôte)</button>
     </section>
 
-    <!-- ÉCRAN 6 : RÉSULTATS, VALIDATION COUP DE THÉÂTRE & CLASSEMENT -->
+    <!-- ÉCRAN 6 : RÉSULTATS, VALIDATION DU COUP DE THÉÂTRE & CLASSEMENT -->
     <section id="screen-results" class="screen">
       <div id="outcome-banner" class="outcome-card">
         <span id="outcome-tag" class="outcome-tag">VERDICT</span>
-        <h2 id="outcome-title">BLUFF RÉUSSI !</h2>
+        <h2 id="outcome-title"></h2>
         <p id="outcome-subtitle"></p>
         <div class="verdict-pills">
           <span id="reveal-real-status" class="pill"></span>
@@ -623,480 +218,46 @@
         <span class="badge-gold">⚡ VALIDATION DU COUP DE THÉÂTRE</span>
         <p id="twist-reveal-text"></p>
         <div id="twist-vote-buttons" class="btn-row">
-          <button id="twist-yes-btn" class="btn-gold">OUI (+1 PT)</button>
-          <button id="twist-no-btn" class="btn-ghost">NON (0 PT)</button>
+          <button id="twist-yes-btn" class="btn-gold" type="button">OUI (+1 PT)</button>
+          <button id="twist-no-btn" class="btn-ghost" type="button">NON (0 PT)</button>
         </div>
+        <p id="twist-validation-status" class="twist-confirmed hidden"></p>
+        <button id="force-twist-btn" class="btn-ghost hidden" type="button">Clore la validation (hôte)</button>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h3>🏆 Classement (Objectif : 10 pts)</h3>
+          <h3>🏆 Classement (objectif : 10 pts)</h3>
         </div>
         <ul id="scoreboard-list" class="scoreboard"></ul>
       </div>
 
-      <button id="next-round-btn" class="btn-primary btn-large">MANCHE SUIVANTE</button>
+      <p id="next-wait-msg" class="muted center small hidden"></p>
+      <button id="next-round-btn" class="btn-primary btn-large" type="button">MANCHE SUIVANTE</button>
+    </section>
+
+    <!-- ÉCRAN 7 : FIN DE PARTIE -->
+    <section id="screen-over" class="screen">
+      <div class="outcome-card bluff-win center">
+        <span class="outcome-tag">FIN DE PARTIE</span>
+        <h2 id="winner-title">🏆</h2>
+        <p id="winner-subtitle" class="muted"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Classement final</h3>
+        </div>
+        <ul id="final-scoreboard" class="scoreboard"></ul>
+      </div>
+
+      <p id="over-wait-msg" class="muted center small hidden"></p>
+      <button id="rematch-btn" class="btn-primary btn-large" type="button">REJOUER (retour à la salle)</button>
     </section>
   </div>
 
-  <script>
-    const ACCUSATIONS = [
-      { text: "Vous avez appelé votre patron « Papa » en pleine réunion devant 40 personnes et maintenu le contact visuel pendant 10 secondes.", status: "COUPABLE" },
-      { text: "Les forces de l'ordre vous ont retrouvé dans la piscine à balles du McDo à 23h30, vêtu uniquement d'un gilet jaune.", status: "INNOCENT" },
-      { text: "Vous avez été banni à vie du IKEA après avoir passé 4 heures sous la couette d'un lit d'exposition en refusant de sortir.", status: "COUPABLE" },
-      { text: "Vous avez tenté de payer vos courses à la caisse automatique avec une carte Pokémon Dracaufeu en insistant sur le sans-contact.", status: "INNOCENT" },
-      { text: "Vous avez dit « Merci, vous aussi » au serveur qui vous souhaitait un bon appétit, avant de quitter le restaurant en courant.", status: "COUPABLE" },
-      { text: "Vous avez envoyé un virement de 250 € avec le libellé « Pour les munitions et les chèvres » à votre grand-mère.", status: "INNOCENT" }
-    ];
-
-    const TWISTS = [
-      { id: "witness", title: "Le Témoin Gênant", desc: "Interviens pendant l'interrogatoire et invente un détail compromettant en affirmant que tu étais sur place avec l'accusé.", pts: 1 },
-      { id: "evidence", title: "Pièce à Conviction Surprise", desc: "Pose une carte Mème de ta main devant l'accusé : il doit obligatoirement l'intégrer dans sa réponse.", pts: 1 },
-      { id: "objection", title: "L'Objection !", desc: "Coupe la parole à celui qui pose la question en criant « OBJECTION ! » et impose ta propre question à l'accusé.", pts: 1 },
-      { id: "bribe", title: "Le Pot-de-Vin", desc: "Ton vote de verdict est automatiquement verrouillé sur INNOCENT, mais tu gagnes +1 point bonus si tu ne te trahis pas.", pts: 1 }
-    ];
-
-    let state = {
-      useSixPlayers: true,
-      round: 1,
-      players: [],
-      accusedId: null,
-      lawyerId: null,
-      myId: "p1",
-      currentAccusation: null,
-      twistTargetId: null,
-      currentTwist: null,
-      twistAccepted: false,
-      myVote: null,
-      myLawyerGuess: null,
-      alibiInterval: null,
-      twistInterval: null
-    };
-
-    function initPlayers() {
-      const base = [
-        { id: "p1", name: "Vous (Moi)", score: 0, delta: 0 },
-        { id: "p2", name: "Lucas", score: 0, delta: 0 },
-        { id: "p3", name: "Chloé", score: 0, delta: 0 },
-        { id: "p4", name: "Mathis", score: 0, delta: 0 }
-      ];
-      if (state.useSixPlayers) {
-        base.push({ id: "p5", name: "Sarah", score: 0, delta: 0 });
-        base.push({ id: "p6", name: "Enzo", score: 0, delta: 0 });
-      }
-      state.players = base;
-      renderLobby();
-    }
-
-    function renderLobby() {
-      document.getElementById("player-count").textContent = state.players.length;
-      document.getElementById("toggle-players-btn").textContent = state.useSixPlayers
-        ? "6 joueurs (Coups de théâtre ON)"
-        : "4 joueurs (Coups de théâtre OFF)";
-      const ul = document.getElementById("lobby-player-list");
-      ul.innerHTML = state.players.map(p => `<li><span>${p.name}</span><span class="pill">Prêt</span></li>`).join("");
-    }
-
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    }
-
-    function setupRound(forceMyRole = null) {
-      clearInterval(state.alibiInterval);
-      clearInterval(state.twistInterval);
-
-      state.myVote = null;
-      state.myLawyerGuess = null;
-      state.twistAccepted = false;
-      state.twistTargetId = null;
-      state.currentTwist = null;
-      state.players.forEach(p => (p.delta = 0));
-
-      state.currentAccusation = ACCUSATIONS[Math.floor(Math.random() * ACCUSATIONS.length)];
-
-      const shuffled = [...state.players].sort(() => Math.random() - 0.5);
-      if (forceMyRole === "ACCUSED") {
-        state.accusedId = "p1";
-        state.lawyerId = shuffled.find(p => p.id !== "p1").id;
-      } else if (forceMyRole === "LAWYER") {
-        state.lawyerId = "p1";
-        state.accusedId = shuffled.find(p => p.id !== "p1").id;
-      } else if (forceMyRole === "JUROR") {
-        const others = shuffled.filter(p => p.id !== "p1");
-        state.accusedId = others[0].id;
-        state.lawyerId = others[1].id;
-      } else {
-        state.accusedId = shuffled[0].id;
-        state.lawyerId = shuffled[1].id;
-      }
-
-      document.getElementById("round-indicator").textContent = `Manche ${state.round}`;
-      document.getElementById("round-indicator").classList.remove("hidden");
-      document.getElementById("reroll-btn").classList.remove("hidden");
-
-      renderRoleScreen();
-      showScreen("screen-role");
-    }
-
-    function renderRoleScreen() {
-      const isAccused = state.myId === state.accusedId;
-      const isLawyer = state.myId === state.lawyerId;
-      const accusedObj = state.players.find(p => p.id === state.accusedId);
-      const status = state.currentAccusation.status;
-
-      const badge = document.getElementById("my-role-badge");
-      const title = document.getElementById("my-role-title");
-      const desc = document.getElementById("my-role-desc");
-      const secretBox = document.getElementById("secret-status-box");
-      const secretText = document.getElementById("secret-status-text");
-      const accusedBanner = document.getElementById("accused-name-banner");
-
-      document.getElementById("accusation-text").textContent = `« ${state.currentAccusation.text} »`;
-
-      if (isAccused) {
-        badge.textContent = "VOUS ÊTES À LA BARRE";
-        title.textContent = "L'ACCUSÉ";
-        desc.textContent = "Plaidez toujours INNOCENT avec 1 carte Situation + 1 carte Mème. Faites voter l'INVERSE de votre statut secret !";
-        secretBox.classList.remove("hidden", "guilty", "innocent");
-        secretBox.classList.add(status === "COUPABLE" ? "guilty" : "innocent");
-        secretText.textContent = status;
-        accusedBanner.classList.add("hidden");
-      } else if (isLawyer) {
-        badge.textContent = "ALLIÉ SECRET";
-        title.textContent = "L'AVOCAT";
-        desc.textContent = "Aidez l'Accusé à faire voter l'INVERSE de son statut sans vous faire démasquer par les Jurés.";
-        secretBox.classList.remove("hidden", "guilty", "innocent");
-        secretBox.classList.add(status === "COUPABLE" ? "guilty" : "innocent");
-        secretText.textContent = status;
-        accusedBanner.textContent = `Accusé de la manche : ${accusedObj.name}`;
-        accusedBanner.classList.remove("hidden");
-      } else {
-        badge.textContent = "MEMBRE DU TRIBUNAL";
-        title.textContent = "JURÉ";
-        desc.textContent = "Écoutez l'alibi, posez une question piège et démasquez la vérité ainsi que l'Avocat secret.";
-        secretBox.classList.add("hidden");
-        accusedBanner.textContent = `Accusé de la manche : ${accusedObj.name}`;
-        accusedBanner.classList.remove("hidden");
-      }
-    }
-
-    function startAlibiPhase() {
-      const accusedObj = state.players.find(p => p.id === state.accusedId);
-      document.getElementById("alibi-speaker-title").textContent =
-        state.myId === state.accusedId ? "À vous de plaider !" : `${accusedObj.name} plaide sa cause`;
-      document.getElementById("alibi-accusation-reminder").textContent = state.currentAccusation.text;
-
-      let timeLeft = 30;
-      document.getElementById("alibi-timer").textContent = timeLeft;
-      showScreen("screen-alibi");
-
-      state.alibiInterval = setInterval(() => {
-        timeLeft--;
-        document.getElementById("alibi-timer").textContent = timeLeft;
-        if (timeLeft <= 0) {
-          clearInterval(state.alibiInterval);
-          endAlibiPhase();
-        }
-      }, 1000);
-    }
-
-    function endAlibiPhase() {
-      clearInterval(state.alibiInterval);
-      document.getElementById("interrogation-accusation-reminder").textContent = state.currentAccusation.text;
-
-      const notifStandard = document.getElementById("notif-standard");
-      const notifTwist = document.getElementById("notif-twist");
-      notifStandard.classList.add("hidden");
-      notifTwist.classList.add("hidden");
-
-      const jurors = state.players.filter(p => p.id !== state.accusedId && p.id !== state.lawyerId);
-      if (state.players.length >= 6 && jurors.length > 0) {
-        const chosen = jurors[Math.floor(Math.random() * jurors.length)];
-        state.twistTargetId = chosen.id;
-        state.currentTwist = TWISTS[Math.floor(Math.random() * TWISTS.length)];
-      }
-
-      if (state.myId === state.accusedId) {
-        // Aucune notification sur l'Accusé
-      } else if (state.myId === state.twistTargetId) {
-        notifTwist.classList.remove("hidden");
-        document.getElementById("twist-title").textContent = state.currentTwist.title;
-        document.getElementById("twist-desc").textContent = state.currentTwist.desc;
-        document.getElementById("twist-actions").classList.remove("hidden");
-        document.getElementById("twist-status-msg").classList.add("hidden");
-
-        let twistTime = 5;
-        document.getElementById("twist-countdown").textContent = `${twistTime}s`;
-        state.twistInterval = setInterval(() => {
-          twistTime--;
-          document.getElementById("twist-countdown").textContent = `${twistTime}s`;
-          if (twistTime <= 0) {
-            clearInterval(state.twistInterval);
-            if (!state.twistAccepted) {
-              notifTwist.classList.add("hidden");
-              notifStandard.classList.remove("hidden");
-            }
-          }
-        }, 1000);
-      } else {
-        notifStandard.classList.remove("hidden");
-        if (state.twistTargetId && state.twistTargetId !== "p1") {
-          state.twistAccepted = true;
-        }
-      }
-
-      showScreen("screen-interrogation");
-    }
-
-    function openVoteScreen() {
-      clearInterval(state.twistInterval);
-      const isAccused = state.myId === state.accusedId;
-      const isLawyer = state.myId === state.lawyerId;
-
-      document.getElementById("accused-waiting-box").classList.toggle("hidden", !isAccused);
-      document.getElementById("voter-panel").classList.toggle("hidden", isAccused);
-
-      if (!isAccused) {
-        document.getElementById("lawyer-hunt-card").classList.toggle("hidden", isLawyer);
-        const voteBtns = document.querySelectorAll(".vote-btn");
-        voteBtns.forEach(b => b.classList.remove("selected"));
-
-        const bribeMsg = document.getElementById("bribe-lock-msg");
-        if (state.twistAccepted && state.twistTargetId === state.myId && state.currentTwist.id === "bribe") {
-          state.myVote = "INNOCENT";
-          document.getElementById("vote-innocent-btn").classList.add("selected");
-          bribeMsg.textContent = "🔒 Pot-de-vin actif : votre vote est verrouillé sur INNOCENT.";
-          bribeMsg.classList.remove("hidden");
-          document.getElementById("submit-vote-btn").disabled = false;
-        } else {
-          bribeMsg.classList.add("hidden");
-          document.getElementById("submit-vote-btn").disabled = true;
-        }
-
-        const candidatesDiv = document.getElementById("lawyer-candidates");
-        const possibleLawyers = state.players.filter(p => p.id !== state.accusedId && p.id !== state.myId);
-        candidatesDiv.innerHTML = possibleLawyers
-          .map(p => `<button class="candidate-btn" data-id="${p.id}">${p.name}</button>`)
-          .join("");
-
-        candidatesDiv.querySelectorAll(".candidate-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            candidatesDiv.querySelectorAll(".candidate-btn").forEach(b => b.classList.remove("selected"));
-            btn.classList.add("selected");
-            state.myLawyerGuess = btn.dataset.id;
-          });
-        });
-      }
-
-      showScreen("screen-vote");
-    }
-
-    function resolveRound() {
-      const realStatus = state.currentAccusation.status;
-      const inverseStatus = realStatus === "COUPABLE" ? "INNOCENT" : "COUPABLE";
-
-      let innocentVotes = 0;
-      let guiltyVotes = 0;
-      const individualVotes = {};
-      const lawyerGuesses = {};
-
-      state.players.forEach(p => {
-        if (p.id === state.accusedId) return;
-        let vote;
-        if (p.id === state.myId && state.myVote) {
-          vote = state.myVote;
-        } else if (p.id === state.lawyerId) {
-          vote = inverseStatus;
-        } else {
-          vote = Math.random() > 0.45 ? realStatus : inverseStatus;
-        }
-        individualVotes[p.id] = vote;
-        if (vote === "INNOCENT") innocentVotes++;
-        else guiltyVotes++;
-
-        if (p.id !== state.lawyerId) {
-          const guess = p.id === state.myId
-            ? state.myLawyerGuess
-            : (Math.random() > 0.65 ? state.lawyerId : null);
-          if (guess) lawyerGuesses[guess] = (lawyerGuesses[guess] || 0) + 1;
-        }
-      });
-
-      const majorityVerdict =
-        innocentVotes === guiltyVotes
-          ? inverseStatus
-          : innocentVotes > guiltyVotes
-            ? "INNOCENT"
-            : "COUPABLE";
-
-      const bluffSucceeded = majorityVerdict === inverseStatus;
-
-      const accused = state.players.find(p => p.id === state.accusedId);
-      const lawyer = state.players.find(p => p.id === state.lawyerId);
-
-      if (bluffSucceeded) {
-        accused.delta += 2;
-        lawyer.delta += 1;
-      } else {
-        state.players.forEach(p => {
-          if (p.id !== state.accusedId && p.id !== state.lawyerId && individualVotes[p.id] === realStatus) {
-            p.delta += 1;
-          }
-        });
-      }
-
-      const jurorCount = state.players.length - 2;
-      const lawyerVotesAgainst = lawyerGuesses[state.lawyerId] || 0;
-      const lawyerUnmasked = lawyerVotesAgainst > jurorCount / 2;
-      if (lawyerUnmasked) {
-        lawyer.delta -= 1;
-      }
-
-      const banner = document.getElementById("outcome-banner");
-      banner.classList.remove("bluff-win", "juror-win");
-      banner.classList.add(bluffSucceeded ? "bluff-win" : "juror-win");
-
-      document.getElementById("outcome-tag").textContent = bluffSucceeded ? "VICTOIRE DE LA DÉFENSE" : "VICTOIRE DU JURY";
-      document.getElementById("outcome-title").textContent = bluffSucceeded
-        ? "BLUFF RÉUSSI ! Le tribunal s'est fait avoir."
-        : "DÉMASQUÉ ! Le jury a trouvé la vérité.";
-      document.getElementById("outcome-subtitle").textContent = bluffSucceeded
-        ? `${accused.name} (+2 pts) et son Avocat trompent la cour.`
-        : `Les jurés ayant voté ${realStatus} gagnent +1 pt.`;
-
-      document.getElementById("reveal-real-status").textContent = `Statut réel : ${realStatus}`;
-      document.getElementById("reveal-majority-vote").textContent = `Verdict : ${majorityVerdict} (${innocentVotes} I / ${guiltyVotes} C)`;
-
-      document.getElementById("lawyer-reveal-text").textContent = lawyerUnmasked
-        ? `L'Avocat secret était ${lawyer.name} — DÉMASQUÉ par la majorité des jurés (-1 pt) !`
-        : `L'Avocat secret était ${lawyer.name} — Il est resté incognito.`;
-
-      const twistCard = document.getElementById("twist-validation-card");
-      if (state.twistAccepted && state.twistTargetId && state.currentTwist) {
-        const twistPlayer = state.players.find(p => p.id === state.twistTargetId);
-        twistCard.classList.remove("hidden");
-        document.getElementById("twist-vote-buttons").classList.remove("hidden");
-        document.getElementById("twist-reveal-text").textContent =
-          `${twistPlayer.name} avait la mission « ${state.currentTwist.title} ». A-t-il réussi son action ?`;
-      } else {
-        twistCard.classList.add("hidden");
-      }
-
-      applyDeltasAndRenderScoreboard();
-      showScreen("screen-results");
-    }
-
-    function applyDeltasAndRenderScoreboard() {
-      state.players.forEach(p => {
-        p.score = Math.max(0, p.score + p.delta);
-      });
-
-      const sorted = [...state.players].sort((a, b) => b.score - a.score);
-      const ul = document.getElementById("scoreboard-list");
-      ul.innerHTML = sorted
-        .map(p => {
-          const deltaStr =
-            p.delta > 0
-              ? `<span class="delta-pos">+${p.delta}</span>`
-              : p.delta < 0
-                ? `<span class="delta-neg">${p.delta}</span>`
-                : "";
-          return `<li><span>${p.name}</span><span>${deltaStr} <strong>${p.score} / 10 pts</strong></span></li>`;
-        })
-        .join("");
-
-      const winner = sorted.find(p => p.score >= 10);
-      const nextBtn = document.getElementById("next-round-btn");
-      if (winner) {
-        nextBtn.textContent = `🏆 ${winner.name} REMPORTE LA PARTIE ! (Rejouer)`;
-        nextBtn.dataset.gameOver = "true";
-      } else {
-        nextBtn.textContent = "MANCHE SUIVANTE";
-        nextBtn.dataset.gameOver = "false";
-      }
-    }
-
-    document.getElementById("toggle-players-btn").addEventListener("click", () => {
-      state.useSixPlayers = !state.useSixPlayers;
-      initPlayers();
-    });
-
-    document.getElementById("start-game-btn").addEventListener("click", () => {
-      state.round = 1;
-      state.players.forEach(p => { p.score = 0; p.delta = 0; });
-      setupRound();
-    });
-
-    document.getElementById("reroll-btn").addEventListener("click", () => {
-      const roles = ["ACCUSED", "LAWYER", "JUROR"];
-      const current = state.myId === state.accusedId ? "ACCUSED" : state.myId === state.lawyerId ? "LAWYER" : "JUROR";
-      const next = roles[(roles.indexOf(current) + 1) % roles.length];
-      setupRound(next);
-    });
-
-    document.getElementById("start-alibi-btn").addEventListener("click", startAlibiPhase);
-    document.getElementById("skip-timer-btn").addEventListener("click", endAlibiPhase);
-
-    document.getElementById("accept-twist-btn").addEventListener("click", () => {
-      clearInterval(state.twistInterval);
-      state.twistAccepted = true;
-      document.getElementById("twist-actions").classList.add("hidden");
-      const msg = document.getElementById("twist-status-msg");
-      msg.textContent = "✅ Mission acceptée ! Accomplissez-la maintenant à l'oral.";
-      msg.classList.remove("hidden");
-    });
-
-    document.getElementById("decline-twist-btn").addEventListener("click", () => {
-      clearInterval(state.twistInterval);
-      state.twistAccepted = false;
-      document.getElementById("notif-twist").classList.add("hidden");
-      document.getElementById("notif-standard").classList.remove("hidden");
-    });
-
-    document.getElementById("go-to-vote-btn").addEventListener("click", openVoteScreen);
-
-    document.querySelectorAll(".vote-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (state.twistAccepted && state.twistTargetId === state.myId && state.currentTwist.id === "bribe") return;
-        document.querySelectorAll(".vote-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        state.myVote = btn.dataset.vote;
-        document.getElementById("submit-vote-btn").disabled = false;
-      });
-    });
-
-    document.getElementById("submit-vote-btn").addEventListener("click", resolveRound);
-    document.getElementById("simulate-votes-btn").addEventListener("click", resolveRound);
-
-    document.getElementById("twist-yes-btn").addEventListener("click", () => {
-      const twistPlayer = state.players.find(p => p.id === state.twistTargetId);
-      if (twistPlayer.score < 9) {
-        twistPlayer.score += 1;
-      }
-      document.getElementById("twist-vote-buttons").classList.add("hidden");
-      document.getElementById("twist-reveal-text").textContent += " → Validé (+1 pt) !";
-      state.players.forEach(p => (p.delta = 0));
-      applyDeltasAndRenderScoreboard();
-    });
-
-    document.getElementById("twist-no-btn").addEventListener("click", () => {
-      document.getElementById("twist-vote-buttons").classList.add("hidden");
-      document.getElementById("twist-reveal-text").textContent += " → Refusé (0 pt).";
-    });
-
-    document.getElementById("next-round-btn").addEventListener("click", e => {
-      if (e.target.dataset.gameOver === "true") {
-        showScreen("screen-lobby");
-        document.getElementById("round-indicator").classList.add("hidden");
-        document.getElementById("reroll-btn").classList.add("hidden");
-      } else {
-        state.round++;
-        setupRound();
-      }
-    });
-
-    initPlayers();
-  </script>
+  <!-- PeerJS 1.5.5 (MIT), copie locale : voir vendor/PEERJS-LICENSE.txt -->
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
